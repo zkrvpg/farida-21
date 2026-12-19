@@ -187,7 +187,9 @@ window.Museum = (() => {
     // end-wall title
     const title = canvasTex(1024, 256, (g, w, h) => {
       g.fillStyle = '#f2d3a2'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = '150px "Great Vibes", cursive'; g.fillText('Farida · 21', w / 2, h / 2);
+      let fs = 150; g.font = `${fs}px "Great Vibes", cursive`;
+      while (g.measureText('Faridaxooon · 21').width > w - 40 && fs > 60) g.font = `${fs -= 6}px "Great Vibes", cursive`;
+      g.fillText('Faridaxooon · 21', w / 2, h / 2);
     });
     const tm = new T.Mesh(new T.PlaneGeometry(4, 1), new T.MeshBasicMaterial({ map: title, transparent: true }));
     tm.position.set(0, 4.12, -L + .02); tm.scale.set(.8, .8, 1); scene.add(tm);
