@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farida, tug'ilgan kuning muborak</title>
+<meta name="claude:search" content="Interaktiv tug'ilgan kun tabriknomasi: avval muhrlangan konvert ochiladi, keyin 21 raqamli shamlar yonib turgan tort chiqadi, shamlarni bosib o'chirgach tabrik matni yoziladi va konfetti yog'iladi, so'ng 3D xotiralar muzeyida odamchani yurgizib, musiqa ostida, devordagi ramkalardagi suratlarni ko'rish mumkin. To'q qizil va shampan rangli, musiqali onlayn otkritka.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#4a0710;--deep:#22030a;--red:#7d0f1e;--gold:#f2d3a2;--cream:#fff4e6;--ink:#fff4e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 20%,#8a1324 0%,var(--bg) 45%,var(--deep) 100%);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+.scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center;transition:opacity .9s ease,transform .9s ease}
+.scene.off{opacity:0;transform:scale(.96);pointer-events:none}
+.hint{font-size:15px;color:var(--gold);opacity:.85;letter-spacing:.02em;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+.script{font-family:"Great Vibes",cursive;font-weight:400;color:var(--gold);line-height:1.05;margin:0}
+
+/* envelope */
+#env{position:relative;width:min(340px,82vw);aspect-ratio:3/2;border:0;padding:0;background:none;perspective:900px}
+#env:focus-visible{outline:3px solid var(--gold);outline-offset:8px;border-radius:8px}
+.e-back,.e-front,.e-flap,.letter{position:absolute;inset:0;border-radius:8px}
+.e-back{background:#5e0a15;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.letter{inset:8% 6% 6%;background:var(--cream);color:var(--red);display:grid;place-items:center;transition:transform 1s cubic-bezier(.2,.8,.2,1) .5s;z-index:1}
+.letter span{opacity:0;transition:opacity .5s .9s;font-family:"Great Vibes",cursive;font-size:clamp(30px,8vw,44px)}
+.e-front{background:linear-gradient(to top right,#6d0c18 50%,transparent 50.4%) left/50.2% 100% no-repeat,linear-gradient(to top left,#740d1a 50%,transparent 50.4%) right/50.2% 100% no-repeat;z-index:2}
+.e-flap{background:linear-gradient(to bottom,#8c1324,#6a0b17);clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;transition:transform .7s ease;z-index:3}
+.seal{position:absolute;left:50%;top:52%;width:58px;height:58px;margin:-29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7dfb5,#c9965a 70%);color:#5e0a15;display:grid;place-items:center;font-family:"Great Vibes",cursive;font-size:34px;z-index:4;box-shadow:0 4px 10px rgba(0,0,0,.4);transition:opacity .4s}
+#env.open .seal{opacity:0}
+#env.open .e-flap{transform:rotateX(180deg);z-index:0}
+#env.open .letter span{opacity:1}
+.e-front::after{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(#83111f,#650b16);clip-path:polygon(0 100%,50% 48%,100% 100%)}
+#env.open .letter{transform:translateY(-55%)}
+#s1 h1{font-size:clamp(40px,11vw,64px)}
+
+/* cake */
+#s2 h2{font-size:clamp(36px,9vw,54px);margin-bottom:34px}
+.cake{position:relative;width:min(300px,78vw);height:250px}
+.plate{position:absolute;bottom:0;left:-8%;right:-8%;height:18px;border-radius:50%;background:#d9b98a;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.tier{position:absolute;left:50%;transform:translateX(-50%);border-radius:14px 14px 8px 8px}
+.t1{bottom:10px;width:100%;height:92px;background:linear-gradient(#f7e6cf,#e9cfa9)}
+.t2{bottom:98px;width:72%;height:72px;background:linear-gradient(#fff4e6,#f1dcbc)}
+.drip{position:absolute;top:0;left:0;right:0;height:26px;border-radius:14px 14px 0 0;background:radial-gradient(circle at 10px 26px,transparent 9px,#9b1628 10px) 0 0/20px 30px repeat-x}
+.t1 .drip{background:#9b1628;-webkit-mask:radial-gradient(circle at 12px 24px,#000 10px,transparent 11px) 0 0/24px 36px repeat-x,linear-gradient(#000 14px,transparent 14px);mask:radial-gradient(circle at 12px 24px,#000 10px,transparent 11px) 0 0/24px 36px repeat-x,linear-gradient(#000 14px,transparent 14px)}
+.t2 .drip{background:#b01c30;-webkit-mask:radial-gradient(circle at 10px 20px,#000 8px,transparent 9px) 0 0/20px 30px repeat-x,linear-gradient(#000 12px,transparent 12px);mask:radial-gradient(circle at 10px 20px,#000 8px,transparent 9px) 0 0/20px 30px repeat-x,linear-gradient(#000 12px,transparent 12px)}
+.dots{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#b01c30;font-size:12px;letter-spacing:10px}
+.candles{position:absolute;bottom:168px;left:50%;transform:translateX(-50%);display:flex;gap:14px}
+.candle{position:relative;border:0;background:none;padding:0;width:56px;height:96px}
+.candle:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:8px}
+.num{position:absolute;bottom:0;left:0;right:0;font:800 84px/1 Manrope,sans-serif;color:var(--gold);-webkit-text-stroke:2px #c9965a;text-shadow:0 0 0 #000,4px 4px 0 #b01c30}
+.wick{position:absolute;top:-6px;left:50%;width:3px;height:12px;margin-left:-1.5px;background:#3a2a1a;border-radius:2px}
+.flame{position:absolute;top:-38px;left:50%;width:18px;height:30px;margin-left:-9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 70%,#fff 0 18%,#ffd36b 35%,#ff8a1f 70%,transparent 72%);filter:drop-shadow(0 0 12px #ffb347);transform-origin:50% 100%;animation:flick .18s ease-in-out infinite alternate;transition:opacity .3s,transform .3s}
+@keyframes flick{to{transform:scale(.92,1.08) rotate(2deg)}}
+.candle.out .flame{opacity:0;transform:scale(.2);animation:none}
+.smoke{position:absolute;top:-30px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:rgba(255,255,255,.35);opacity:0}
+.candle.out .smoke{animation:smoke 1.4s ease-out forwards}
+@keyframes smoke{0%{opacity:.7;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(3)}}
+.glow{position:absolute;bottom:150px;left:50%;width:260px;height:180px;margin-left:-130px;background:radial-gradient(#ffb34755,transparent 70%);transition:opacity .6s;pointer-events:none}
+.dark .glow{opacity:0}
+
+/* message */
+#s3{justify-content:flex-start;overflow-y:auto;padding-top:max(56px,6vh)}
+#s3>*{flex-shrink:0}
+#s3 h2{font-size:clamp(48px,13vw,92px)}
+.age{font-weight:700;color:var(--gold);font-size:15px;letter-spacing:.04em;margin-top:-14px}
+.card{max-width:620px;width:100%;background:rgba(255,244,230,.06);border:1px solid rgba(242,211,162,.25);border-radius:18px;padding:28px 26px;text-align:start;font-size:17px;min-height:220px;backdrop-filter:blur(4px)}
+.card p{margin:0 0 12px;white-space:pre-wrap}
+.cursor{display:inline-block;width:2px;height:1.1em;background:var(--gold);vertical-align:-3px;animation:pulse .8s steps(1) infinite}
+.sign{font-family:"Great Vibes",cursive;font-size:34px;color:var(--gold);text-align:end;margin-top:8px;opacity:0;transition:opacity 1s}
+.sign.on{opacity:1}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding-bottom:30px;opacity:0;transition:opacity 1s}
+.row.on{opacity:1}
+.btn{min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:600}
+.btn.fill{background:var(--gold);color:#4a0710}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#mute{position:fixed;top:14px;right:14px;z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid rgba(242,211,162,.4);background:rgba(34,3,10,.5);color:var(--gold);font-size:18px;display:none}
+
+/* museum */
+#s4{padding:0;gap:0;background:#1a0206}
+#mcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#mstatus{position:absolute;inset:0;display:grid;place-items:center;color:var(--gold);font-size:17px;padding:24px}
+.mbar{position:absolute;top:14px;left:14px;right:70px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:2}
+.mbar .btn{background:rgba(34,3,10,.6);backdrop-filter:blur(4px)}
+.mhelp{font-size:13px;color:var(--gold);opacity:.8;text-align:start}
+#joy{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(242,211,162,.12);border:2px solid rgba(242,211,162,.45);touch-action:none;z-index:2}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--gold);opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#mview{position:absolute;inset:0;z-index:3;background:rgba(20,2,6,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+#mview[hidden],#mstatus[hidden]{display:none}
+#mimg,#mvid{max-width:100%;max-height:70vh;border:10px solid var(--cream);outline:6px solid #c9965a;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+@media (hover:hover) and (pointer:fine){#joy{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<button id="mute" aria-label="Musiqani o'chirish">♪</button>
+
+<section class="scene" id="s1">
+  <h1 class="script">Farida uchun</h1>
+  <button id="env" aria-label="Konvertni ochish">
+    <div class="e-back"></div>
+    <div class="letter"><span>Muborak bo'lsin!</span></div>
+    <div class="e-front"></div>
+    <div class="e-flap"></div>
+    <div class="seal">F</div>
+  </button>
+  <div class="hint">Konvertni ochish uchun bosing</div>
+</section>
+
+<section class="scene off" id="s2" aria-hidden="true">
+  <h2 class="script">Istak qiling…</h2>
+  <div class="cake" id="cake">
+    <div class="glow"></div>
+    <div class="plate"></div>
+    <div class="tier t1"><div class="drip"></div><div class="dots">• • • • • • • •</div></div>
+    <div class="tier t2"><div class="drip"></div></div>
+    <div class="candles">
+      <button class="candle" aria-label="2 raqamli shamni o'chirish"><span class="num">2</span><i class="wick"></i><i class="flame"></i><i class="smoke"></i></button>
+      <button class="candle" aria-label="1 raqamli shamni o'chirish"><span class="num">1</span><i class="wick"></i><i class="flame"></i><i class="smoke"></i></button>
+    </div>
+  </div>
+  <div class="hint" id="h2">…va shamlarni bosib o'chiring</div>
+</section>
+
+<section class="scene off" id="s3" aria-hidden="true">
+  <h2 class="script">Tug'ilgan kuningiz muborak, Farida!</h2>
+  <div class="age">21 yosh · 19-dekabr</div>
+  <div class="card">
+    <div id="msg"></div>
+    <div class="sign" id="sign">Kursdoshingizdan</div>
+  </div>
+  <div class="row" id="row">
+    <button class="btn fill" id="tomuseum">Xotiralar muzeyiga kirish</button>
+    <button class="btn" id="again">Yana konfetti</button>
+    <button class="btn" id="restart">Boshidan ko'rish</button>
+  </div>
+</section>
+
+<section class="scene off" id="s4" aria-hidden="true" aria-label="Xotiralar muzeyi">
+  <canvas id="mcv" aria-label="3D muzey zali: suratlarni ko'rish uchun yuring va ularni bosing"></canvas>
+  <div class="mbar">
+    <button class="btn" id="mback">← Tabrikka qaytish</button>
+    <span class="mhelp" id="mhelp">Joystik bilan odamchani yurgizing, ekranni surib aylantiring, suratni bosing</span>
+  </div>
+  <div id="joy" aria-hidden="true"><i></i></div>
+  <div id="mstatus" hidden></div>
+  <div id="mview" hidden role="dialog" aria-label="Surat">
+    <img id="mimg" alt="">
+    <video id="mvid" controls playsinline hidden></video>
+    <button class="btn fill" id="mclose">Yopish</button>
+  </div>
+</section>
+
+<script src="museum.js"></script>
+<script>
+{
+const MSG = [
+  "Aziz Farida!",
+  "Bugun siz 21 yoshga to'ldingiz. Bu eng chiroyli, eng qiziqarli yillarning boshlanishi.",
+  "Sizga mustahkam sog'liq, oilangizga tinchlik va baraka tilayman. O'qishda omad, har bir imtihon oson o'tsin, diplomgacha bo'lgan yo'l quvnoq kechsin.",
+  "Orzularingiz birma-bir ushalsin, yuzingizdagi tabassum hech qachon so'nmasin. Siz bilan bir kursda o'qiyotganimizdan juda xursandmiz!",
+  "Yana bir bor, tug'ilgan kuningiz muborak! 🎉"
+];
+
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- confetti ---------- */
+const cv = $('fx'), cx = cv.getContext('2d');
+let parts = [], raf = 0;
+function size(){ cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+size(); addEventListener('resize', size);
+const COLS = ['#f2d3a2','#fff4e6','#d4243b','#ff6b81','#c9965a','#ffffff'];
+function burst(n = 160, x = innerWidth/2, y = innerHeight*0.35){
+  if (reduce) return;
+  for (let i = 0; i < n; i++){
+    const a = Math.random()*Math.PI*2, s = 4 + Math.random()*9;
+    parts.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 6, w:6+Math.random()*6, h:8+Math.random()*8,
+      r:Math.random()*6, vr:(Math.random()-.5)*.3, c:COLS[i%COLS.length], life:0, heart: Math.random()<.18});
+  }
+  if (!raf) loop();
+}
+function rain(n = 120){
+  if (reduce) return;
+  for (let i = 0; i < n; i++) parts.push({x:Math.random()*innerWidth, y:-20-Math.random()*innerHeight*.6, vx:(Math.random()-.5)*2, vy:2+Math.random()*3,
+    w:6+Math.random()*6, h:8+Math.random()*8, r:Math.random()*6, vr:(Math.random()-.5)*.2, c:COLS[i%COLS.length], life:0, heart:Math.random()<.2});
+  if (!raf) loop();
+}
+function heart(p){
+  const s = p.w/10; cx.beginPath(); cx.moveTo(0,3*s);
+  cx.bezierCurveTo(-10*s,-4*s,-4*s,-10*s,0,-4*s); cx.bezierCurveTo(4*s,-10*s,10*s,-4*s,0,3*s); cx.fill();
+}
+function loop(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p => p.y < innerHeight + 40 && p.life < 600);
+  for (const p of parts){
+    p.life++; p.vy += .18; p.vx *= .99; p.vy = Math.min(p.vy, 4.5);
+    p.x += p.vx + Math.sin(p.life/12); p.y += p.vy; p.r += p.vr;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle = p.c;
+    if (p.heart) heart(p); else { cx.scale(1, Math.cos(p.life/8)); cx.fillRect(-p.w/2,-p.h/2,p.w,p.h); }
+    cx.restore();
+  }
+  raf = parts.length ? requestAnimationFrame(loop) : 0;
+  if (!raf) cx.clearRect(0,0,innerWidth,innerHeight);
+}
+
+/* ---------- music (Happy Birthday, synth) ---------- */
+let ac = null, muted = false, master = null, playing = false;
+const N = {G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,F5:698.5,G5:784};
+const SONG = [['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],
+  ['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
+  ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],
+  ['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',3]];
+function play(){
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ac.resume();
+    if (!master){ master = ac.createGain(); master.gain.value = muted ? 0 : .18; master.connect(ac.destination); }
+    if (playing) return; playing = true;
+    $('mute').style.display = 'block';
+    const beat = .42; let t = ac.currentTime + .1;
+    for (const [n, d] of SONG){
+      const o = ac.createOscillator(), g = ac.createGain(), o2 = ac.createOscillator();
+      o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = N[n]; o2.frequency.value = N[n]*2;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t+.02); g.gain.exponentialRampToValueAtTime(.001, t + d*beat*.95);
+      o.connect(g); o2.connect(g); g.connect(master);
+      o.start(t); o2.start(t); o.stop(t + d*beat); o2.stop(t + d*beat);
+      t += d*beat;
+    }
+    setTimeout(() => playing = false, (t - ac.currentTime)*1000);
+  }catch(e){}
+}
+function chime(){
+  try{
+    if (!ac) return; const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = 1320; o.type='sine'; g.gain.setValueAtTime(.4, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime+.5);
+    o.connect(g); g.connect(master || ac.destination); o.start(); o.stop(ac.currentTime+.5);
+  }catch(e){}
+}
+
+/* ---------- museum music: gentle music-box waltz, loops ---------- */
+const Bgm = (() => {
+  // C - Am - F - G, then C - Em - F - G; one bar each, 3/4
+  const CH = [[262,330,392],[220,262,330],[175,220,262],[196,247,294],[262,330,392],[165,196,247],[175,220,262],[196,247,294]];
+  const MEL = [[659,0,1],[784,1,1],[659,2,1], [523,0,2],[659,2,1], [698,0,1],[659,1,1],[587,2,1], [587,0,3],
+               [523,0,1],[659,1,1],[784,2,1], [988,0,2],[880,2,1], [880,0,1],[784,1,1],[698,2,1], [784,0,3]];
+  // melody bars: index into MEL by bar
+  const BARS = [[0,1,2],[3,4],[5,6,7],[8],[9,10,11],[12,13],[14,15,16],[17]];
+  const beat = 60 / 92;
+  let on = false, bar = 0, next = 0, timer = 0, bus = null;
+  function note(f, t, d, vol, type) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + d);
+    o.connect(g); g.connect(bus); o.start(t); o.stop(t + d + .05);
+  }
+  function sched() {
+    while (next < ac.currentTime + 1.2) {
+      const b = bar % 8, ch = CH[b];
+      note(ch[0] / 2, next, beat * 2.6, .5, 'sine');
+      note(ch[1], next + beat, beat * 1.2, .22, 'triangle'); note(ch[2], next + beat, beat * 1.2, .18, 'triangle');
+      note(ch[1], next + beat * 2, beat * 1.2, .22, 'triangle'); note(ch[2], next + beat * 2, beat * 1.2, .18, 'triangle');
+      for (const k of BARS[b]) { const [f, at, len] = MEL[k]; note(f, next + at * beat, beat * len * 1.6, .32, 'sine'); note(f * 2, next + at * beat, beat * .6, .05, 'sine'); }
+      next += beat * 3; bar++;
+    }
+  }
+  function start() {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+      if (!master) { master = ac.createGain(); master.gain.value = muted ? 0 : .18; master.connect(ac.destination); }
+      if (!bus) {
+        bus = ac.createGain(); bus.gain.value = .55;
+        const dl = ac.createDelay(), fb = ac.createGain(), wet = ac.createGain();
+        dl.delayTime.value = .27; fb.gain.value = .32; wet.gain.value = .3;
+        bus.connect(master); bus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(master);
+      }
+      if (on) return; on = true; bar = 0; next = ac.currentTime + .15;
+      bus.gain.cancelScheduledValues(ac.currentTime); bus.gain.setValueAtTime(.55, ac.currentTime);
+      $('mute').style.display = 'block';
+      sched(); timer = setInterval(sched, 300);
+    } catch (e) {}
+  }
+  function stop() { on = false; clearInterval(timer); if (bus) { bus.gain.setTargetAtTime(0, ac.currentTime, .3); } }
+  function duck(d) { if (bus && on) bus.gain.setTargetAtTime(d ? .08 : .55, ac.currentTime, .2); }
+  return { start, stop, duck };
+})();
+
+$('mute').addEventListener('click', () => {
+  muted = !muted; if (master) master.gain.value = muted ? 0 : .18;
+  $('mute').textContent = muted ? '✕' : '♪';
+  $('mute').setAttribute('aria-label', muted ? "Musiqani yoqish" : "Musiqani o'chirish");
+});
+
+/* ---------- scenes ---------- */
+function show(id){
+  for (const s of document.querySelectorAll('.scene')){ const on = s.id === id; s.classList.toggle('off', !on); s.setAttribute('aria-hidden', !on); }
+}
+
+$('env').addEventListener('click', () => {
+  if ($('env').classList.contains('open')) return;
+  $('env').classList.add('open');
+  try{ ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); }catch(e){}
+  setTimeout(() => burst(120), 900);
+  setTimeout(() => show('s2'), 2600);
+});
+
+let out = 0;
+for (const c of document.querySelectorAll('.candle')){
+  c.addEventListener('click', () => {
+    if (c.classList.contains('out')) return;
+    c.classList.add('out'); chime(); out++;
+    if (out === 2){
+      $('cake').classList.add('dark');
+      $('h2').textContent = 'Istagingiz albatta ushalsin ✨';
+      setTimeout(() => { show('s3'); burst(220); setTimeout(rain, 600); play(); typeMsg(); }, 1400);
+    }
+  });
+}
+
+let typing = 0;
+function typeMsg(){
+  const box = $('msg'); box.innerHTML = ''; $('sign').classList.remove('on'); $('row').classList.remove('on');
+  const run = ++typing;
+  if (reduce){ box.innerHTML = MSG.map(p => '<p>' + p + '</p>').join(''); done(); return; }
+  let pi = 0, ci = 0, p = null;
+  const cur = document.createElement('span'); cur.className = 'cursor';
+  (function step(){
+    if (run !== typing) return;
+    if (pi >= MSG.length){ cur.remove(); done(); return; }
+    if (!p){ p = document.createElement('p'); box.appendChild(p); p.appendChild(cur); }
+    const ch = Array.from(MSG[pi]);
+    if (ci < ch.length){ cur.before(ch[ci++]); setTimeout(step, ch[ci-1] === '.' || ch[ci-1] === ',' ? 160 : 34); }
+    else { pi++; ci = 0; p = null; setTimeout(step, 450); }
+  })();
+}
+function done(){ $('sign').classList.add('on'); setTimeout(() => { $('row').classList.add('on'); $('row').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'end' }); }, 600); }
+
+$('again').addEventListener('click', () => { burst(200, innerWidth*Math.random()*.6 + innerWidth*.2); rain(80); play(); });
+if (matchMedia('(hover:hover) and (pointer:fine)').matches) $('mhelp').textContent = "W A S D yoki strelkalar bilan odamchani yurgizing, sichqoncha bilan surib aylantiring, suratni bosing";
+$('tomuseum').addEventListener('click', () => { show('s4'); Museum.start(); Bgm.start(); });
+$('mback').addEventListener('click', () => { Museum.stop(); Bgm.stop(); closeView(); show('s3'); });
+const closeView = () => { $('mview').hidden = true; $('mvid').pause(); Bgm.duck(false); };
+$('mvid').addEventListener('play', () => Bgm.duck(true));
+$('mvid').addEventListener('pause', () => Bgm.duck(false));
+$('mclose').addEventListener('click', closeView);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeView(); });
+$('restart').addEventListener('click', () => {
+  typing++; out = 0;
+  $('env').classList.remove('open'); $('cake').classList.remove('dark');
+  $('h2').textContent = "…va shamlarni bosib o'chiring";
+  document.querySelectorAll('.candle').forEach(c => c.classList.remove('out'));
+  show('s1');
+});
+}
+</script>
+</body>
+</html>
